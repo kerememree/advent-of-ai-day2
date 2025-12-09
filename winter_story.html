@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter's Quest - A Choose Your Own Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .story-text {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #2d3748;
+            margin-bottom: 30px;
+            text-align: justify;
+            padding: 20px;
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 25px;
+            font-size: 1.1em;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '→';
+            position: absolute;
+            right: 25px;
+            transition: transform 0.3s ease;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .choice-btn:hover::before {
+            transform: translateX(5px);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin-top: 10px;
+        }
+
+        .restart-btn:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        .stats {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ending {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #2d3748;
+            font-size: 1.3em;
+            box-shadow: 0 4px 15px rgba(253, 203, 110, 0.4);
+        }
+
+        .good-ending {
+            background: linear-gradient(135deg, #a8e6cf 0%, #56ab2f 100%);
+            color: white;
+        }
+
+        .bad-ending {
+            background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .story-text {
+                font-size: 1em;
+            }
+
+            .choice-btn {
+                font-size: 1em;
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>❄️ Winter's Quest ❄️</h1>
+        <p class="subtitle">A Choose Your Own Adventure</p>
+        
+        <div id="stats" class="stats" style="display: none;">
+            <div class="stat-item">
+                <span>🗡️ Courage:</span>
+                <span id="courage">0</span>
+            </div>
+            <div class="stat-item">
+                <span>✨ Magic:</span>
+                <span id="magic">0</span>
+            </div>
+            <div class="stat-item">
+                <span>🤝 Allies:</span>
+                <span id="allies">0</span>
+            </div>
+        </div>
+
+        <div id="story-content">
+            <div class="story-text" id="story-text"></div>
+            <div class="choices" id="choices"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            courage: 0,
+            magic: 0,
+            allies: 0,
+            currentScene: 'start'
+        };
+
+        // Story scenes
+        const scenes = {
+            start: {
+                text: "You wake up in a frozen wasteland, with no memory of how you got here. The wind howls around you, and snow falls heavily from a dark gray sky. In the distance, you see two paths: one leading to a mysterious glowing cave, and another toward a small village with smoke rising from its chimneys.",
+                choices: [
+                    { text: "Venture into the glowing cave", next: 'cave', stats: { magic: 1 } },
+                    { text: "Head to the village for help", next: 'village', stats: { allies: 1 } }
+                ]
+            },
+            cave: {
+                text: "Inside the cave, ancient runes glow on the walls. As you touch them, visions flood your mind - you were a guardian of this realm, cursed and banished here. A spectral figure appears, offering you a choice: reclaim your powers through a dangerous ritual, or seek the truth about your curse in the Forbidden Library.",
+                choices: [
+                    { text: "Attempt the ritual to regain your powers", next: 'ritual', stats: { magic: 2, courage: 1 } },
+                    { text: "Journey to the Forbidden Library", next: 'library', stats: { magic: 1 } }
+                ]
+            },
+            village: {
+                text: "The villagers eye you suspiciously at first, but an old woman recognizes something in your eyes. She tells you that you're the lost guardian who can break the eternal winter curse. She offers to gather warriors to help you, but warns that the path will be bloody. Alternatively, she knows of a wise hermit in the mountains who might know another way.",
+                choices: [
+                    { text: "Rally the warriors and face the curse head-on", next: 'warriors', stats: { courage: 2, allies: 2 } },
+                    { text: "Seek the hermit's wisdom", next: 'hermit', stats: { allies: 1, magic: 1 } }
+                ]
+            },
+            ritual: {
+                text: "The ritual is excruciating. Dark energy swirls around you as memories return - you were betrayed by someone you trusted. The power courses through your veins, but it's corrupted, unstable. You can either embrace this dark power to seek revenge immediately, or try to purify it by finding the Crystal of Light.",
+                choices: [
+                    { text: "Embrace the dark power and seek revenge", next: 'dark_revenge', stats: { magic: 3, courage: 1 } },
+                    { text: "Search for the Crystal of Light to purify yourself", next: 'crystal', stats: { magic: 2, courage: 2 } }
+                ]
+            },
+            library: {
+                text: "The Forbidden Library holds thousands of years of knowledge. You discover that the curse wasn't meant for you - you took it willingly to save this realm from a greater evil. The evil is awakening again. You can try to face it with knowledge and preparation, or find the one who betrayed you to join forces.",
+                choices: [
+                    { text: "Prepare to face the ancient evil alone", next: 'ancient_evil', stats: { magic: 3, courage: 3 } },
+                    { text: "Find your betrayer and seek reconciliation", next: 'betrayer', stats: { allies: 2, magic: 1 } }
+                ]
+            },
+            warriors: {
+                text: "With a band of fierce warriors at your side, you march toward the Frozen Citadel where the curse originated. The battle is fierce and bloody. You reach the throne room where an ice demon sits. Your warriors are falling. You can either sacrifice yourself to seal the demon, or try to defeat it in single combat.",
+                choices: [
+                    { text: "Sacrifice yourself to seal the demon", next: 'sacrifice_ending', stats: { courage: 3 } },
+                    { text: "Challenge the demon to single combat", next: 'combat', stats: { courage: 2 } }
+                ]
+            },
+            hermit: {
+                text: "The hermit is ancient, perhaps older than the mountains themselves. He reveals that you have a choice: break the curse using an ancient spell that requires three sacred items, or become one with the winter itself, ruling it rather than ending it.",
+                choices: [
+                    { text: "Quest for the three sacred items", next: 'quest_items', stats: { magic: 2, allies: 1 } },
+                    { text: "Undergo the transformation to become Winter's ruler", next: 'winter_ruler', stats: { magic: 3 } }
+                ]
+            },
+            dark_revenge: {
+                text: "Consumed by dark power, you tear through the realm seeking your betrayer. You find them - your former love, who had no choice but to curse you to prevent a darker fate. In your rage, you've become the very monster you once fought against.",
+                ending: 'bad',
+                endingText: "💀 BAD ENDING: The Dark Guardian - You became the villain of your own story, consumed by revenge and darkness."
+            },
+            crystal: {
+                text: "The journey to find the Crystal of Light tests every ounce of your will. When you finally touch it, the dark power is purified, and your true memories return. You remember why you accepted the curse - to buy time for the realm. Now, with purified power and full knowledge, you can finally end the eternal winter and free the realm.",
+                ending: 'good',
+                endingText: "✨ GOOD ENDING: The Purified Guardian - You broke the curse, saved the realm, and reclaimed your honor. Peace returns to the land."
+            },
+            ancient_evil: {
+                text: "Armed with forbidden knowledge, you confront the ancient evil - an entity of pure entropy that seeks to unmake reality itself. The battle is beyond mortal comprehension. You manage to seal it away, but the cost is steep - you must remain as an eternal guardian, forever vigilant.",
+                ending: 'neutral',
+                endingText: "🛡️ BITTERSWEET ENDING: The Eternal Guardian - You saved the realm but condemned yourself to an eternity of watchfulness. The realm is safe, but you can never rest."
+            },
+            betrayer: {
+                text: "Your betrayer weeps when they see you, explaining they were forced to curse you by a greater power threatening the entire realm. Together, you're stronger than ever. United, you break both the curse and the entity that manipulated everything. Love and trust triumph.",
+                ending: 'good',
+                endingText: "💖 BEST ENDING: Bonds Unbroken - Through forgiveness and unity, you achieved the impossible. The realm is saved, and love conquers all."
+            },
+            sacrifice_ending: {
+                text: "With your last breath, you channel all your energy into a sealing spell. The demon screams as it's banished forever. The warriors gather around you as the winter breaks and spring returns. They will sing songs of your heroism for generations.",
+                ending: 'good',
+                endingText: "🌸 HEROIC ENDING: The Ultimate Sacrifice - You gave everything to save others. Your name becomes legend, and the realm enters an age of peace."
+            },
+            combat: {
+                text: "The battle is fierce, but your courage is fiercer. You strike true, shattering the demon's icy heart. However, you're gravely wounded. As you collapse, the curse breaks, but you fall into an enchanted sleep. Perhaps one day you'll awaken to see the spring you fought for.",
+                ending: 'neutral',
+                endingText: "😴 BITTERSWEET ENDING: The Sleeping Hero - You defeated evil but now sleep in an enchanted slumber. The realm is saved, but awaits your awakening."
+            },
+            quest_items: {
+                text: "Your quest for the Flame of Hope, the Tear of Compassion, and the Seed of Renewal takes you across the entire realm. You make friends, face trials, and grow stronger. When you finally gather all three items and perform the ritual, the curse shatters like glass. Winter fades, spring returns, and you're finally free.",
+                ending: 'good',
+                endingText: "🌟 PERFECT ENDING: The Renewed Realm - Through perseverance and growth, you broke the curse the right way. The realm flourishes, and you find peace at last."
+            },
+            winter_ruler: {
+                text: "You undergo the transformation and become one with winter itself. You're no longer fully human, but you're not evil - you maintain balance, ensuring winter comes and goes as it should. You're eternal, powerful, but forever apart from mortal life.",
+                ending: 'neutral',
+                endingText: "❄️ UNIQUE ENDING: The Winter Sovereign - You became something beyond mortal, ruling winter with wisdom. Neither fully good nor evil, you maintain the balance of seasons for eternity."
+            }
+        };
+
+        function updateStats() {
+            document.getElementById('courage').textContent = gameState.courage;
+            document.getElementById('magic').textContent = gameState.magic;
+            document.getElementById('allies').textContent = gameState.allies;
+            
+            if (gameState.courage > 0 || gameState.magic > 0 || gameState.allies > 0) {
+                document.getElementById('stats').style.display = 'flex';
+            }
+        }
+
+        function displayScene(sceneKey) {
+            const scene = scenes[sceneKey];
+            const storyText = document.getElementById('story-text');
+            const choicesDiv = document.getElementById('choices');
+
+            // Update story text
+            storyText.textContent = scene.text;
+
+            // Clear previous choices
+            choicesDiv.innerHTML = '';
+
+            // Check if this is an ending
+            if (scene.ending) {
+                const endingDiv = document.createElement('div');
+                endingDiv.className = `ending ${scene.ending === 'good' ? 'good-ending' : scene.ending === 'bad' ? 'bad-ending' : 'ending'}`;
+                endingDiv.textContent = scene.endingText;
+                choicesDiv.appendChild(endingDiv);
+
+                const restartBtn = document.createElement('button');
+                restartBtn.className = 'choice-btn restart-btn';
+                restartBtn.textContent = '🔄 Start New Adventure';
+                restartBtn.onclick = () => restartGame();
+                choicesDiv.appendChild(restartBtn);
+            } else {
+                // Display choices
+                scene.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn';
+                    button.textContent = choice.text;
+                    button.onclick = () => makeChoice(choice);
+                    choicesDiv.appendChild(button);
+                });
+            }
+        }
+
+        function makeChoice(choice) {
+            // Update stats if this choice affects them
+            if (choice.stats) {
+                if (choice.stats.courage) gameState.courage += choice.stats.courage;
+                if (choice.stats.magic) gameState.magic += choice.stats.magic;
+                if (choice.stats.allies) gameState.allies += choice.stats.allies;
+                updateStats();
+            }
+
+            // Move to next scene
+            gameState.currentScene = choice.next;
+            displayScene(choice.next);
+
+            // Scroll to top of story
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartGame() {
+            gameState = {
+                courage: 0,
+                magic: 0,
+                allies: 0,
+                currentScene: 'start'
+            };
+            updateStats();
+            displayScene('start');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Start the game
+        displayScene('start');
+        updateStats();
+    </script>
+</body>
+</html>
